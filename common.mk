@@ -13,7 +13,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # QTI Components
 TARGET_COMMON_QTI_COMPONENTS := \
     perf \
-    telephony
+    telephony \
+    wfd
 
 $(call inherit-product, device/qcom/common/common.mk)
 
