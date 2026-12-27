@@ -15,3 +15,7 @@ allow system_app vendor_sysfs_kgsl_gpuclk:file r_file_perms;
 allow system_app hal_mlipay_hwservice:hwservice_manager find;
 
 binder_call(system_app, hal_mlipay_default)
+
+# Fingerprint extension
+allow system_app hal_xiaomi_fingerprint_hwservice:hwservice_manager find;
+binder_call(system_app, hal_fingerprint_default)

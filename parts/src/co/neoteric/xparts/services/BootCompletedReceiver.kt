@@ -8,8 +8,10 @@
 package co.neoteric.xparts.services
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
 import android.view.Display
 import android.view.Display.HdrCapabilities
@@ -17,6 +19,7 @@ import co.neoteric.xparts.data.AuxCameraUtils
 import co.neoteric.xparts.data.FpGestureUtils
 import co.neoteric.xparts.data.PerfMonUtils
 import co.neoteric.xparts.data.ThermalUtils
+import co.neoteric.xparts.ui.gestures.FpDoubleTapActivity
 import co.neoteric.xparts.utils.Logging
 
 class BootCompletedReceiver : BroadcastReceiver() {
@@ -61,7 +64,14 @@ class BootCompletedReceiver : BroadcastReceiver() {
         PerfMonUtils.getInstance(context).startServiceIfEnabled()
 
         // Fingerprint Gestures
-        if (FpGestureUtils.isAvailable(context) && FpGestureUtils.isEnabled(context)) {
+        val fpGestureAvailable = FpGestureUtils.isAvailable(context)
+        context.packageManager.setComponentEnabledSetting(
+            ComponentName(context, FpDoubleTapActivity::class.java),
+            if (fpGestureAvailable) PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP
+        )
+        if (fpGestureAvailable && FpGestureUtils.isEnabled(context)) {
             Logging.d(TAG, "Enabling Fingerprint Gesture on boot")
             FpGestureUtils.updateDriver(true)
         }

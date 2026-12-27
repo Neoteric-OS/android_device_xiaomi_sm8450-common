@@ -8,6 +8,7 @@
 package co.neoteric.xparts.data
 
 import android.content.Context
+import android.hardware.fingerprint.FingerprintManager
 import android.os.UserHandle
 import android.provider.Settings
 import co.neoteric.xparts.utils.Logging
@@ -26,14 +27,7 @@ object FpGestureUtils {
     private const val VALUE_ENABLE_NAV = 2
 
     fun isAvailable(context: Context): Boolean {
-        return try {
-            val resId = context.resources.getIdentifier(
-                "config_is_powerbutton_fps", "bool", "android"
-            )
-            if (resId > 0) context.resources.getBoolean(resId) else false
-        } catch (e: Exception) {
-            false
-        }
+        return context.getSystemService(FingerprintManager::class.java)?.isPowerbuttonFps == true
     }
 
     fun isEnabled(context: Context): Boolean {
