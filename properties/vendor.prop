@@ -233,3 +233,6 @@ vendor.usb.use_ffs_mtp=1
 
 # WiFi
 wifi.aware.interface=wifi-aware0
+
+# Media (64-bit mediaserver)
+ro.mediaserver.64b.enable=true
