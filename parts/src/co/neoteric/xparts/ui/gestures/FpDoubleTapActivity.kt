@@ -16,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import co.neoteric.xparts.theme.XPartsTheme
+import co.neoteric.xparts.ui.components.ExpressiveTheme
 
 class FpDoubleTapActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,7 +24,7 @@ class FpDoubleTapActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            XPartsTheme {
+            ExpressiveTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

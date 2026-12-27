@@ -17,10 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -31,7 +30,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -42,7 +40,18 @@ import androidx.compose.ui.unit.dp
 import co.neoteric.xparts.R
 import co.neoteric.xparts.data.ThermalUtils.ThermalState
 import co.neoteric.xparts.ui.components.AppIcon
-import co.neoteric.xparts.ui.components.MainSwitchBar
+import co.neoteric.xparts.ui.components.ExpressiveConfirmDialog
+import co.neoteric.xparts.ui.components.ExpressiveGroup
+import co.neoteric.xparts.ui.components.ExpressiveRow
+import co.neoteric.xparts.ui.components.ExpressiveScaffold
+import co.neoteric.xparts.ui.components.ExpressiveSegment
+import co.neoteric.xparts.ui.components.ExpressiveStatusChip
+import co.neoteric.xparts.ui.components.ExpressiveSwitchRow
+import co.neoteric.xparts.ui.components.ExpressiveTone
+import co.neoteric.xparts.ui.components.expressiveInset
+import com.android.settingslib.spa.framework.theme.SettingsSpace
+import com.android.settingslib.spa.framework.theme.settingsBackground
+import com.android.settingslib.spa.widget.ui.CategoryTitle
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,96 +64,88 @@ fun ThermalScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var selectedApp by remember { mutableStateOf<AppThermalState?>(null) }
     
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val view = LocalView.current
     val context = LocalContext.current
     
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.thermal_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Navigate back")
-                    }
+    ExpressiveScaffold(
+        title = stringResource(R.string.thermal_title),
+        onBack = onBackPressed,
+        actions = {
+            IconButton(
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    showResetDialog = true
                 },
-                actions = {
-                    IconButton(
-                        onClick = { 
-                            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                            showResetDialog = true 
-                        },
-                        enabled = uiState.isEnabled && uiState.apps.isNotEmpty()
-                    ) {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = stringResource(R.string.thermal_reset))
-                    }
-                },
-                scrollBehavior = scrollBehavior
-            )
-        }
+                enabled = uiState.isEnabled && uiState.apps.isNotEmpty()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = stringResource(R.string.thermal_reset),
+                )
+            }
+        },
     ) { paddingValues ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
+            contentPadding = PaddingValues(
+                top = SettingsSpace.extraSmall4,
+                bottom = SettingsSpace.medium1,
+            ),
+            verticalArrangement = Arrangement.spacedBy(SettingsSpace.extraSmall1),
         ) {
-            
-            MainSwitchBar(
-                title = stringResource(R.string.thermal_enable),
-                summary = stringResource(R.string.thermal_summary),
-                checked = uiState.isEnabled,
-                onCheckedChange = { viewModel.toggleThermalEnabled(it) }
-            )
-            
-            AnimatedVisibility(
-                visible = uiState.isEnabled,
-                enter = slideInVertically(
-                    initialOffsetY = { -it }, 
-                    animationSpec = spring(stiffness = 1200f, dampingRatio = 0.6f)
-                ) + expandVertically(
-                    expandFrom = Alignment.Top,
-                    animationSpec = spring(stiffness = 1200f, dampingRatio = 0.6f)
-                ) + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (uiState.apps.isNotEmpty()) {
-                        Text(
-                            text = stringResource(R.string.thermal_apps_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 8.dp)
+            item {
+                ExpressiveGroup(title = "") {
+                    item {
+                        ExpressiveSwitchRow(
+                            titleText = stringResource(R.string.thermal_enable),
+                            summaryText = stringResource(R.string.thermal_summary),
+                            isChecked = uiState.isEnabled,
+                            onChange = { viewModel.toggleThermalEnabled(it) },
                         )
                     }
-                    
-                    when {
-                        uiState.isLoading -> {
-                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator()
+                }
+            }
+
+            if (uiState.isEnabled) {
+                val error = uiState.error
+                when {
+                    uiState.isLoading -> item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    error != null -> item { ErrorState(error = error) }
+                    uiState.apps.isEmpty() -> item { EmptyState() }
+                    else -> {
+                        item {
+                            Box(modifier = Modifier.expressiveInset()) {
+                                CategoryTitle(stringResource(R.string.thermal_apps_title))
                             }
                         }
-                        uiState.error != null -> ErrorState(error = uiState.error!!)
-                        uiState.apps.isEmpty() -> EmptyState()
-                        else -> {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(bottom = 80.dp)
-                            ) {
-                                items(
-                                    items = uiState.apps,
-                                    key = { it.packageName }
-                                ) { app ->
-                                    AppThermalItem(
-                                        app = app,
-                                        onClick = {
-                                            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                            selectedApp = app
-                                        }
-                                    )
-                                }
+                        itemsIndexed(
+                            items = uiState.apps,
+                            key = { _, app -> app.packageName }
+                        ) { index, app ->
+                            ExpressiveSegment(index = index, count = uiState.apps.size) {
+                                AppThermalItem(
+                                    app = app,
+                                    onClick = {
+                                        view.performHapticFeedback(
+                                            HapticFeedbackConstants.KEYBOARD_TAP
+                                        )
+                                        selectedApp = app
+                                    },
+                                    modifier = Modifier.expressiveInset(),
+                                )
                             }
                         }
                     }
@@ -152,15 +153,14 @@ fun ThermalScreen(
             }
         }
     }
-    
+
     if (selectedApp != null) {
         val currentApp = selectedApp!!
         
         ModalBottomSheet(
             onDismissRequest = { selectedApp = null },
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 8.dp,
+            containerColor = MaterialTheme.colorScheme.settingsBackground,
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             ThermalProfileGridSheet(
@@ -178,11 +178,13 @@ fun ThermalScreen(
     }
 
     if (showResetDialog) {
-        ResetConfirmationDialog(
+        ExpressiveConfirmDialog(
+            title = stringResource(R.string.thermal_reset),
+            message = stringResource(R.string.thermal_reset_message),
+            confirmText = stringResource(android.R.string.ok),
             onConfirm = {
                 view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                 viewModel.resetProfiles()
-                showResetDialog = false
             },
             onDismiss = { showResetDialog = false }
         )
@@ -195,56 +197,23 @@ fun AppThermalItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AppIcon(drawable = app.icon, contentDescription = app.label, modifier = Modifier.size(40.dp))
-                Spacer(modifier = Modifier.width(16.dp))
-                Column {
-                    Text(
-                        text = app.label,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant 
-                    )
-                    Text(
-                        text = app.packageName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        maxLines = 1
-                    )
-                }
-            }
-            
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = stringResource(app.currentState.label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-        }
-    }
+    ExpressiveRow(
+        title = app.label,
+        modifier = modifier,
+        summary = app.packageName,
+        onClick = onClick,
+        leading = { AppIcon(app.icon) },
+        trailing = {
+            ExpressiveStatusChip(
+                text = stringResource(app.currentState.label),
+                tone = if (app.currentState == ThermalState.DEFAULT) {
+                    ExpressiveTone.Neutral
+                } else {
+                    ExpressiveTone.Positive
+                },
+            )
+        },
+    )
 }
 
 @Composable
@@ -280,7 +249,7 @@ fun ThermalProfileGridSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIcon(drawable = currentApp.icon, contentDescription = null, modifier = Modifier.size(32.dp))
+            AppIcon(drawable = currentApp.icon, modifier = Modifier.size(32.dp))
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(text = currentApp.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -321,7 +290,7 @@ fun ThermalGridItem(
         animationSpec = spring(stiffness = Spring.StiffnessHigh)
     )
 
-    val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+    val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceBright
     val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
@@ -369,22 +338,8 @@ private fun getIconForState(state: ThermalState): ImageVector {
 }
 
 @Composable
-fun ResetConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.thermal_reset)) },
-        text = { Text(text = stringResource(R.string.thermal_reset_message)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(text = "Yes") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(text = "No") } }
-    )
-}
-
-@Composable
 private fun ErrorState(error: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Text(
             text = "Error: $error",
             style = MaterialTheme.typography.bodyMedium,
@@ -397,7 +352,7 @@ private fun ErrorState(error: String) {
 
 @Composable
 private fun EmptyState() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
             Text(text = "No apps found", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(8.dp))

@@ -19,7 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import co.neoteric.xparts.data.ThermalUtils
-import co.neoteric.xparts.theme.XPartsTheme
+import co.neoteric.xparts.ui.components.ExpressiveTheme
 import co.neoteric.xparts.utils.Logging
 
 /**
@@ -40,7 +40,7 @@ class ThermalComposeActivity : ComponentActivity() {
         launcherApps = getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
         
         setContent {
-            XPartsTheme {
+            ExpressiveTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

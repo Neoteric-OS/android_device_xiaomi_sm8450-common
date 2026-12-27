@@ -1,34 +1,38 @@
 /*
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-FileCopyrightText: Project Infinity X
  * SPDX-License-Identifier: Apache-2.0
  */
 
 package co.neoteric.xparts.ui.perfmon
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import co.neoteric.xparts.R
 import co.neoteric.xparts.data.PerfMonUtils
-import co.neoteric.xparts.ui.components.*
+import co.neoteric.xparts.ui.components.ExpressiveGroup
+import co.neoteric.xparts.ui.components.ExpressiveScaffold
+import co.neoteric.xparts.ui.components.ExpressiveScreen
+import co.neoteric.xparts.ui.components.ExpressiveSliderRow
+import co.neoteric.xparts.ui.components.ExpressiveSwitchRow
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PerfMonScreen(onBackPressed: () -> Unit) {
     val context = LocalContext.current
     val utils = remember { PerfMonUtils.getInstance(context) }
 
     var isEnabled by remember { mutableStateOf(utils.isEnabled) }
-    var alpha by remember { mutableStateOf(utils.overlayAlpha) }
-    var textSize by remember { mutableStateOf(utils.textSizeSp) }
+    var alpha by remember { mutableFloatStateOf(utils.overlayAlpha) }
+    var textSize by remember { mutableFloatStateOf(utils.textSizeSp) }
     var showCompact by remember { mutableStateOf(utils.showCompact) }
     var showFps by remember { mutableStateOf(utils.showFps) }
     var showCpuUsage by remember { mutableStateOf(utils.showCpuUsage) }
@@ -39,66 +43,130 @@ fun PerfMonScreen(onBackPressed: () -> Unit) {
     var showRam by remember { mutableStateOf(utils.showRam) }
     var touchPassthrough by remember { mutableStateOf(utils.touchPassthrough) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.perfmon_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+    ExpressiveScaffold(
+        title = stringResource(R.string.perfmon_title),
+        onBack = onBackPressed,
+    ) { padding ->
+        ExpressiveScreen(modifier = Modifier.padding(padding)) {
+            ExpressiveGroup(title = "") {
+                item {
+                    ExpressiveSwitchRow(
+                        titleText = stringResource(R.string.perfmon_enable),
+                        summaryText = stringResource(R.string.perfmon_summary),
+                        isChecked = isEnabled,
+                        onChange = {
+                            isEnabled = it
+                            utils.isEnabled = it
+                        },
+                    )
+                }
+            }
+
+            ExpressiveGroup(title = stringResource(R.string.perfmon_appearance)) {
+                item {
+                    ExpressiveSliderRow(
+                        title = stringResource(R.string.perfmon_bg_transparency),
+                        value = (alpha * 100).roundToInt(),
+                        valueRange = 10..100,
+                        valueLabel = { "$it%" },
+                        onValueChange = {
+                            alpha = it / 100f
+                            utils.overlayAlpha = alpha
+                        },
+                    )
+                }
+                item {
+                    ExpressiveSliderRow(
+                        title = stringResource(R.string.perfmon_text_size),
+                        value = textSize.roundToInt(),
+                        valueRange = 10..24,
+                        enabled = !showCompact,
+                        onValueChange = {
+                            textSize = it.toFloat()
+                            utils.textSizeSp = textSize
+                        },
+                    )
+                }
+            }
+
+            ExpressiveGroup(title = stringResource(R.string.perfmon_metrics)) {
+                item {
+                    ExpressiveSwitchRow(
+                        titleText = stringResource(R.string.perfmon_touch_passthrough),
+                        summaryText = null,
+                        isChecked = touchPassthrough,
+                        onChange = { touchPassthrough = it; utils.touchPassthrough = it },
+                    )
+                }
+                item {
+                    ExpressiveSwitchRow(
+                        titleText = stringResource(R.string.perfmon_compact_mode),
+                        summaryText = null,
+                        isChecked = showCompact,
+                        onChange = { showCompact = it; utils.showCompact = it },
+                    )
+                }
+                item {
+                    ExpressiveSwitchRow(
+                        titleText = stringResource(R.string.perfmon_show_fps),
+                        summaryText = null,
+                        isChecked = showFps,
+                        onChange = { showFps = it; utils.showFps = it },
+                    )
+                }
+                item {
+                    ExpressiveSwitchRow(
+                        titleText = stringResource(R.string.perfmon_show_cpu),
+                        summaryText = null,
+                        isChecked = showCpuUsage,
+                        onChange = { showCpuUsage = it; utils.showCpuUsage = it },
+                    )
+                }
+                if (showCpuUsage) {
+                    item {
+                        ExpressiveSwitchRow(
+                            titleText = stringResource(R.string.perfmon_show_cpu_temp),
+                            summaryText = null,
+                            isChecked = showCpuTemp,
+                            onChange = { showCpuTemp = it; utils.showCpuTemp = it },
+                        )
                     }
                 }
-            )
-        }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            item {
-                MainSwitchBar(
-                    title = stringResource(R.string.perfmon_enable),
-                    summary = stringResource(R.string.perfmon_summary),
-                    checked = isEnabled,
-                    onCheckedChange = {
-                        isEnabled = it
-                        utils.isEnabled = it
+                item {
+                    ExpressiveSwitchRow(
+                        titleText = stringResource(R.string.perfmon_show_gpu),
+                        summaryText = null,
+                        isChecked = showGpuUsage,
+                        onChange = { showGpuUsage = it; utils.showGpuUsage = it },
+                    )
+                }
+                if (showGpuUsage) {
+                    item {
+                        ExpressiveSwitchRow(
+                            titleText = stringResource(R.string.perfmon_show_gpu_temp),
+                            summaryText = null,
+                            isChecked = showGpuTemp,
+                            onChange = { showGpuTemp = it; utils.showGpuTemp = it },
+                        )
                     }
-                )
-            }
-
-            item {
-                SectionHeader(stringResource(R.string.perfmon_appearance))
-                SliderItem(stringResource(R.string.perfmon_bg_transparency), alpha, 0.1f..1f, enabled = true) { alpha = it; utils.overlayAlpha = it }
-                SliderItem(stringResource(R.string.perfmon_text_size), textSize, 10f..24f, enabled = !showCompact) { textSize = it; utils.textSizeSp = it }
-                Spacer(modifier = Modifier.height(12.dp))
-                SectionHeader(stringResource(R.string.perfmon_metrics))
-            }
-
-            item {
-                Column {
-                    SettingsToggle(stringResource(R.string.perfmon_touch_passthrough), touchPassthrough) { touchPassthrough = !touchPassthrough; utils.touchPassthrough = touchPassthrough }
-                    SettingsToggle(stringResource(R.string.perfmon_compact_mode), showCompact) { showCompact = !showCompact; utils.showCompact = showCompact }
-                    SettingsToggle(stringResource(R.string.perfmon_show_fps), showFps) { showFps = !showFps; utils.showFps = showFps }
-                    
-                    SettingsToggle(stringResource(R.string.perfmon_show_cpu), showCpuUsage) { showCpuUsage = !showCpuUsage; utils.showCpuUsage = showCpuUsage }
-                    AnimatedVisibility(visible = showCpuUsage, enter = expandVertically(), exit = shrinkVertically()) {
-                        Column {
-                            SettingsToggle(stringResource(R.string.perfmon_show_cpu_temp), showCpuTemp) { showCpuTemp = !showCpuTemp; utils.showCpuTemp = showCpuTemp }
+                    if (!showCompact) {
+                        item {
+                            ExpressiveSwitchRow(
+                                titleText = stringResource(R.string.perfmon_show_gpu_speed),
+                                summaryText = null,
+                                isChecked = showGpuSpeed,
+                                onChange = { showGpuSpeed = it; utils.showGpuSpeed = it },
+                            )
                         }
                     }
-                    
-                    SettingsToggle(stringResource(R.string.perfmon_show_gpu), showGpuUsage) { showGpuUsage = !showGpuUsage; utils.showGpuUsage = showGpuUsage }
-                    AnimatedVisibility(visible = showGpuUsage, enter = expandVertically(), exit = shrinkVertically()) {
-                        Column {
-                            SettingsToggle(stringResource(R.string.perfmon_show_gpu_temp), showGpuTemp) { showGpuTemp = !showGpuTemp; utils.showGpuTemp = showGpuTemp }
-                            if (!showCompact) {
-                                SettingsToggle(stringResource(R.string.perfmon_show_gpu_speed), showGpuSpeed) { showGpuSpeed = !showGpuSpeed; utils.showGpuSpeed = showGpuSpeed }
-                            }
-                        }
-                    }
-                    
-                    SettingsToggle(stringResource(R.string.perfmon_show_ram), showRam) { showRam = !showRam; utils.showRam = showRam }
+                }
+                item {
+                    ExpressiveSwitchRow(
+                        titleText = stringResource(R.string.perfmon_show_ram),
+                        summaryText = null,
+                        isChecked = showRam,
+                        onChange = { showRam = it; utils.showRam = it },
+                    )
                 }
             }
         }

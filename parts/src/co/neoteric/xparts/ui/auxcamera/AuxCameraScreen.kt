@@ -7,26 +7,28 @@
 
 package co.neoteric.xparts.ui.auxcamera
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import co.neoteric.xparts.R
 import co.neoteric.xparts.ui.components.AppIcon
-import co.neoteric.xparts.ui.components.MainSwitchBar
-import co.neoteric.xparts.ui.components.StyledSwitch
+import co.neoteric.xparts.ui.components.CheckCloseSwitch
+import co.neoteric.xparts.ui.components.ExpressiveGroup
+import co.neoteric.xparts.ui.components.ExpressiveRow
+import co.neoteric.xparts.ui.components.ExpressiveScaffold
+import co.neoteric.xparts.ui.components.ExpressiveSegment
+import co.neoteric.xparts.ui.components.ExpressiveSwitchRow
+import co.neoteric.xparts.ui.components.expressiveInset
+import com.android.settingslib.spa.framework.theme.SettingsSpace
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AuxCameraScreen(
     viewModel: AuxCameraViewModel,
@@ -34,58 +36,49 @@ fun AuxCameraScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.aux_camera_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackPressed) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+    ExpressiveScaffold(
+        title = stringResource(R.string.aux_camera_title),
+        onBack = onBackPressed,
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(
+                top = SettingsSpace.extraSmall4,
+                bottom = SettingsSpace.medium1,
+            ),
+            verticalArrangement = Arrangement.spacedBy(SettingsSpace.extraSmall1),
+        ) {
+            item {
+                ExpressiveGroup(title = "") {
+                    item {
+                        ExpressiveSwitchRow(
+                            titleText = stringResource(R.string.aux_camera_enable),
+                            summaryText = stringResource(R.string.aux_camera_summary),
+                            isChecked = uiState.isEnabled,
+                            onChange = { viewModel.toggleEnabled(it) },
+                        )
                     }
                 }
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            }
 
-            MainSwitchBar(
-                title = stringResource(R.string.aux_camera_enable),
-                summary = stringResource(R.string.aux_camera_summary),
-                checked = uiState.isEnabled,
-                onCheckedChange = { viewModel.toggleEnabled(it) }
-            )
-
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(uiState.apps) { app ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp)
-                            .clickable(enabled = uiState.isEnabled) {
-                                viewModel.toggleApp(app.packageName, !app.enabled)
-                            },
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                AppIcon(drawable = app.icon, contentDescription = null, modifier = Modifier.size(40.dp))
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Text(text = app.label)
-                            }
-                            StyledSwitch(
+            itemsIndexed(uiState.apps, key = { _, app -> app.packageName }) { index, app ->
+                ExpressiveSegment(index = index, count = uiState.apps.size) {
+                    ExpressiveRow(
+                        title = app.label,
+                        modifier = Modifier.expressiveInset(),
+                        enabled = uiState.isEnabled,
+                        onClick = { viewModel.toggleApp(app.packageName, !app.enabled) },
+                        leading = { AppIcon(app.icon) },
+                        trailing = {
+                            CheckCloseSwitch(
                                 checked = app.enabled,
-                                onToggle = { viewModel.toggleApp(app.packageName, it) },
-                                enabled = uiState.isEnabled
+                                onCheckedChange = { viewModel.toggleApp(app.packageName, it) },
+                                enabled = uiState.isEnabled,
                             )
-                        }
-                    }
+                        },
+                    )
                 }
             }
         }
