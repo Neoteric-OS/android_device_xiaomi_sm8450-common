@@ -116,6 +116,8 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.bluetooth.audio-impl:64
 
+$(call soong_config_set_bool,android_hardware_bluetooth_audio,allow_aosp_provider,true)
+
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
     frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml
@@ -307,6 +309,10 @@ PRODUCT_PACKAGES += \
 
 # Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
+
+# Display (required by perf-legacy libpowercore.so)
+PRODUCT_PACKAGES += \
+    vendor.display.config@1.0.vendor
 
 # Power
 PRODUCT_PACKAGES += \
