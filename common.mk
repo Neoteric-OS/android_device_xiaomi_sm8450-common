@@ -12,6 +12,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # Add common definitions for Qualcomm
 # QTI Components
 TARGET_COMMON_QTI_COMPONENTS := \
+    av \
     perf \
     telephony \
     wfd \
