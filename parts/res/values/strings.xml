@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2020 The LineageOS Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Xiaomi Settings -->
+    <string name="device_parts_title">Xiaomi Settings</string>
+    <string name="tile_add">Add tile</string>
+    <string name="tile_added">Tile added</string>
+    <string name="tile_not_added">Tile not added</string>
+    <string name="tile_already_added">Tile already added</string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
+ 
+    <!-- Thermal Profiles -->
+    <string name="thermal_title">Thermal profiles</string>
+    <string name="thermal_enable">Use thermal profiles</string>
+    <string name="thermal_summary">Per-app thermal profile configuration</string>
+    <string name="thermal_apps_title">Apps</string>
+    <string name="thermal_loading">Loading...</string>
+    <string name="thermal_default">Default</string>
+    <string name="thermal_benchmark">Benchmark</string>
+    <string name="thermal_browser">Browser</string>
+    <string name="thermal_camera">Camera</string>
+    <string name="thermal_dialer">Dialer</string>
+    <string name="thermal_gaming">Gaming</string>
+    <string name="thermal_navigation">Navigation</string>
+    <string name="thermal_streaming">Streaming</string>
+    <string name="thermal_video">Video</string>
+    <string name="thermal_reset">Reset to defaults</string>
+    <string name="thermal_reset_message">Are you sure you want to reset thermal profile for all apps?</string>
+
+    <!-- Gestures: double tap on fingerprint sensor -->
+    <string name="fp_double_tap_title">Double tap on fingerprint sensor</string>
+    <string name="fp_gestures_title">Fingerprint Gestures</string>
+    <string name="fp_double_tap_summary_on">On / %1$s</string>
+    <string name="fp_double_tap_summary_off">Off</string>
+    <string name="fp_double_tap_footer">This gesture works only after the device is unlocked.</string>
+    <string name="fp_double_tap_enable">Use double tap</string>
+    <string name="fp_double_tap_action">Tap twice on the fingerprint sensor to</string>
+    <string name="action_screenshot">Take a screenshot</string>
+    <string name="action_assistant">Access your digital assistant</string>
+    <string name="action_play_pause">Play or pause media</string>
+    <string name="action_notifications">Show notifications</string>
+    <string name="action_camera">Open camera</string>
+    <string name="action_flashlight">Toggle flashlight</string>
+    <string name="action_mute">Switch ringer mode (mute)</string>
+    <string name="action_vibrate">Switch ringer mode (vibrate)</string>
+    <string name="action_volume">Show volume panel</string>
+    <string name="action_sleep">Turn off screen</string>
+
+    <!-- Aux Camera -->
+    <string name="aux_camera_title">Restrict Auxiliary Cameras</string>
+    <string name="aux_camera_summary">Hide auxiliary camera lenses from selected apps</string>
+    <string name="aux_camera_enable">Enable restrictions</string>
+    <string name="aux_camera_empty">No apps found</string>
+
+    <!-- Performance Monitor -->
+    <string name="perfmon_title">Performance Monitor</string>
+    <string name="perfmon_summary">Display real-time hardware metrics on screen</string>
+    <string name="perfmon_enable">Enable Performance Monitor</string>
+    <string name="perfmon_appearance">Appearance</string>
+    <string name="perfmon_metrics">Metrics Display</string>
+    <string name="perfmon_show_fps">Show FPS</string>
+    <string name="perfmon_show_cpu">Show CPU Usage</string>
+    <string name="perfmon_show_cpu_temp">Show CPU Temp</string>
+    <string name="perfmon_show_cpu_clusters">Expand CPU Clusters (Freqs)</string>
+    <string name="perfmon_show_gpu">Show GPU Usage</string>
+    <string name="perfmon_show_gpu_temp">Show GPU Temp</string>
+    <string name="perfmon_show_gpu_speed">Show GPU Speed</string>
+    <string name="perfmon_show_ram">Show RAM Usage</string>
+    <string name="perfmon_compact_mode">Compact Mode</string>
+    <string name="perfmon_bg_transparency">Background Transparency</string>
+    <string name="perfmon_text_size">Text Size</string>
+    <string name="perfmon_touch_passthrough">Touch Passthrough</string>
+</resources>
