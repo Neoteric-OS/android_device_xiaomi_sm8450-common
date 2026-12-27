@@ -10,6 +10,10 @@ TARGET_SUPPORTS_OMX_SERVICE := false
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Add common definitions for Qualcomm
+# QTI Components
+TARGET_COMMON_QTI_COMPONENTS := \
+    perf
+
 $(call inherit-product, device/qcom/common/common.mk)
 
 # Enable project quotas and casefolding for emulated storage without sdcardfs
@@ -304,10 +308,6 @@ PRODUCT_PACKAGES += \
 
 # Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
-
-# Perf
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/perf/perfconfigstore.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/perfconfigstore.xml
 
 # Power
 PRODUCT_PACKAGES += \
